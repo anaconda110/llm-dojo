@@ -1,0 +1,37 @@
+# ============================================================
+# 阶段 3 - 练习 1：open-webui docker-compose
+# 学到什么：
+#   - docker-compose 多容器编排
+#   - 环境变量注入 AI 应用（OPENAI_API_BASE_URL / API_KEY）
+#   - 端口映射与局域网访问
+#   - 数据卷持久化
+#
+# 使用方法：
+#   1. 确保本机已安装 Docker + Docker Compose
+#   2. cd stage3 && docker compose -f 01_openwebui-compose.yml up -d
+#   3. 浏览器打开 http://localhost:3001
+#   4. 首次访问需注册管理员账号（数据存本地）
+#   5. 在 设置 → 模型 中确认已自动接入你的 NewAPI
+# ============================================================
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: code-dojo-openwebui
+    ports:
+      - "3001:8080"
+    environment:
+      # OPENAI_API_KEY 由环境变量注入：在同目录 .env 或 shell 中设置（见 .env.example），勿写入仓库
+      - OPENAI_API_BASE_URL=http://192.168.6.229:3000/v1
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OLLAMA_BASE_URL=
+      - WEBUI_NAME=Code Dojo AI
+      - ENABLE_SIGNUP=true
+      - DEFAULT_MODELS=qwen3.5:397b
+    volumes:
+      - open-webui-data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  open-webui-data:
+    driver: local

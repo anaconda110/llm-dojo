@@ -1,0 +1,26 @@
+# ============================================================
+# 阶段 3 - 练习 2：把批处理脚本容器化
+# 学到什么：
+#   - Dockerfile 的结构：FROM → WORKDIR → COPY → RUN → CMD
+#   - Python 应用的容器化最佳实践
+#   - 构建参数 vs 运行时环境变量
+#
+# 构建与运行：
+#   docker build -t code-dojo-batch -f 02_Dockerfile .
+#   docker run --rm --env-file ../.env code-dojo-batch
+# ============================================================
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# 先装依赖（利用 Docker 层缓存，依赖没变就不重装）
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 复制项目代码
+COPY ../stage2/ ./stage2/
+COPY ../.env ./.env
+
+# 默认运行数据清洗脚本
+CMD ["python", "stage2/04_data_cleaner.py"]
